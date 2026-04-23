@@ -1,0 +1,32 @@
+==================================================
+  AUTENTICAÇÃO DO NOTEBOOKLM
+==================================================
+
+Este diretório precisa conter o arquivo storage_state.json
+com os cookies da sessão do Google para que o container
+possa usar o NotebookLM sem abrir um navegador.
+
+COMO OBTER O ARQUIVO:
+------------------------------------------------------
+1. No seu computador (fora do Docker), execute:
+     notebooklm login
+   (abre o navegador para login com sua conta Google)
+
+2. Após o login, copie o arquivo gerado para cá:
+     Windows:  copie de  %USERPROFILE%\.notebooklm\storage_state.json
+     Linux/Mac: cp ~/.notebooklm/storage_state.json ./auth/
+
+3. O arquivo NÃO deve ser commitado no Git
+   (já está no .gitignore)
+
+RENOVAÇÃO:
+------------------------------------------------------
+Os cookies expiram periodicamente. Se o container
+falhar com erro de autenticação, repita os passos acima.
+
+ESTRUTURA ESPERADA NESTE DIRETÓRIO:
+------------------------------------------------------
+auth/
+  storage_state.json   ← obrigatório
+  LEIA-ME.txt          ← este arquivo
+==================================================

@@ -1,0 +1,29 @@
+services:
+  notebooklm:
+    build: .
+    image: notebooklm-audio
+    container_name: notebooklm-audio
+
+    environment:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+      NOTEBOOKLM_HOME: /app/auth
+      # Se definido no ambiente (ex: GitHub Actions secret), o CLI usa este valor
+      # e ignora o arquivo em /app/auth. Deixe vazio para usar o volume local.
+      NOTEBOOKLM_AUTH_JSON: "${NOTEBOOKLM_AUTH_JSON:-}"
+
+    volumes:
+      # Entrada: arquivo de temas e links (somente leitura)
+      - ./Links.txt:/app/Links.txt:ro
+
+      # Autenticação Google:
+      #   - Local: coloque storage_state.json em ./auth/
+      #   - Servidor/CI: defina a variável NOTEBOOKLM_AUTH_JSON no ambiente
+      - ./auth:/app/auth
+
+      # Saída: áudios gerados ficam acessíveis na pasta local ./audios/
+      - ./audios:/app/audios
+
+    stdin_open: false
+    tty: false
+    restart: "no"

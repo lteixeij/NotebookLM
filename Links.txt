@@ -1,0 +1,13 @@
+# MCP dataverse
+
+
+
+https://learn.microsoft.com/pt-br/power-apps/maker/data-platform/data-platform-mcp-faq
+https://mcp.dataverse.org/
+
+# Power Bi
+
+
+
+https://learn.microsoft.com/pt-br/power-bi/
+

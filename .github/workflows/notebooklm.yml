@@ -1,0 +1,79 @@
+name: Gerar Audios NotebookLM
+
+on:
+  # Botão manual no GitHub com opção de editar o Links.txt
+  workflow_dispatch:
+    inputs:
+      links_content:
+        description: "Conteudo do Links.txt (deixe vazio para usar o do repositorio)"
+        required: false
+        type: string
+
+  # Agendamento automático (descomente para ativar)
+  # schedule:
+  #   - cron: "0 9 * * 1"   # toda segunda-feira às 9h (UTC)
+
+jobs:
+  gerar-audios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120       # máximo 2 horas (geração de áudio pode demorar)
+
+    steps:
+      # 1. Baixa o código do repositório
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. Sobrescreve Links.txt se o usuário colou conteúdo no input manual
+      - name: Aplicar Links.txt customizado (se informado)
+        if: ${{ inputs.links_content != '' }}
+        run: echo "${{ inputs.links_content }}" > Links.txt
+
+      # 3. Mostra o Links.txt que será processado
+      - name: Exibir Links.txt
+        run: |
+          echo "=== Links.txt que sera processado ==="
+          cat Links.txt
+
+      # 4. Cria as pastas necessárias
+      - name: Preparar diretorios
+        run: |
+          mkdir -p audios
+          mkdir -p auth
+
+      # 5. Grava o auth a partir do secret no arquivo que o container espera
+      - name: Configurar autenticacao
+        env:
+          NOTEBOOKLM_AUTH_JSON: ${{ secrets.NOTEBOOKLM_AUTH_JSON }}
+        run: echo "$NOTEBOOKLM_AUTH_JSON" > auth/storage_state.json
+
+      # 6. Roda o container Docker
+      - name: Rodar NotebookLM
+        env:
+          NOTEBOOKLM_AUTH_JSON: ${{ secrets.NOTEBOOKLM_AUTH_JSON }}
+        run: docker compose run --rm notebooklm
+
+      # 7. Faz upload dos .mp3 gerados como artefatos para download
+      - name: Publicar audios gerados
+        if: always()           # publica mesmo se o passo anterior falhou parcialmente
+        uses: actions/upload-artifact@v4
+        with:
+          name: audios-${{ github.run_number }}
+          path: audios/
+          retention-days: 30   # fica disponível por 30 dias para download
+
+      # 8. Resumo no GitHub
+      - name: Resumo da execucao
+        if: always()
+        run: |
+          echo "## Audios gerados" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if ls audios/*.mp3 2>/dev/null; then
+            echo "| Arquivo | Tamanho |" >> $GITHUB_STEP_SUMMARY
+            echo "|---------|---------|" >> $GITHUB_STEP_SUMMARY
+            for f in audios/*.mp3; do
+              size=$(du -sh "$f" | cut -f1)
+              echo "| $(basename $f) | $size |" >> $GITHUB_STEP_SUMMARY
+            done
+          else
+            echo "Nenhum audio foi gerado." >> $GITHUB_STEP_SUMMARY
+          fi

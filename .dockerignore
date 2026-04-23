@@ -1,0 +1,22 @@
+# Saídas geradas
+audios/
+*.mp3
+*.png
+*.pdf
+
+# Arquivos de versões antigas
+*v1*
+*v2*
+
+# Configuração do Claude Code
+.claude/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# Git
+.git/
+.gitignore

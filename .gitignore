@@ -1,0 +1,9 @@
+audios/
+auth/storage_state.json
+auth/context.json
+*.mp3
+*.png
+*.pdf
+__pycache__/
+*.pyc
+.env
